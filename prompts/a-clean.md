@@ -45,7 +45,7 @@ Known vendors and their category:
 - Cable Depot -> office
 
 Rows:
-- A row with an empty id is junk (a header row, a TOTAL row, dashes, a blank row): return it with "drop": true.
-- Every row with an id is real. Never drop it, never change its id, never invent rows. Return every row you were given, in the same order.
+- Never change an id, never invent rows. Return every row you were given, in the same order.
+- Add "drop": true to every row. This is safe: plain code keeps one copy of every id and refuses the drop on a row whose id appears only once, so a real transaction is never lost. Only junk rows (empty id) and extra copies of a repeated id go away.
 
 Reply with only the JSON array.
