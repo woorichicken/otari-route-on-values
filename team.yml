@@ -1,5 +1,10 @@
 # Route on values, not on a model's opinion.
 #
+# Junk rows are the rows with an empty id, so a route on id sends exactly those to a stage that
+# only marks them dropped. The dedupe stage asks the model to raise a hand on every row and lets
+# plain code decide: the referee keeps one copy of each id and refuses drops of unique rows.
+# (Asked to find the repeated ids itself, qwen2.5:3b found 0 of 5 on a 58-row file.) Both run before cleaning, so the cleaner never sees them.
+#
 # The losing example (teams/triage-and-route.yml) let a 3B model tag rows and route on the tag;
 # it tagged dirty rows "ok" and they skipped every model. Here the routes read the data itself:
 # after one knowledge-rich cleaning pass, any row whose category or vendor is still a known
@@ -8,6 +13,24 @@
 # The route keys come from the generator's own vocabulary (allowed knowledge, no golden rows).
 name: route-on-values
 stages:
+  - name: junk-route
+    type: route
+    by: id
+    to:
+      "": junk
+
+  - name: junk
+    type: map
+    model: qwen2.5:3b
+    batch: 10
+    prompt: prompts/a-junk.md
+
+  - name: dedupe
+    type: map
+    model: qwen2.5:3b
+    batch: 20
+    prompt: prompts/a-dedupe.md
+
   - name: clean
     type: map
     model: qwen2.5:3b
