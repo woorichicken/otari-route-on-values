@@ -1,35 +1,194 @@
-# Your team. This is the file you edit.
+# Route on values, not on a model's opinion.
 #
-# Rows flow through the stages in order. Four stage types:
-#   map     one model, rows in batches of `batch`, with `prompt` as its instructions.
-#           A model may add keys (like a tag) or mark a row "drop": true.
-#   route   split rows by the value of a column (`by`) and send each group to the stage
-#           named in `to`. "*" catches the rest; without "*", unmatched rows pass through
-#           untouched (cheap: rows tagged ok skip every model). Targets run only on their group.
-#   vote    several `models` answer for one `column`; the majority wins, ties go to the first.
-#   verify  one model re-checks rows against the clean sample; `retry` re-sends rows it flags.
-#
-# Any Ollama model name works (it is pulled if missing). A model written as
-# otari-ai:<vendor>/<model> (for example otari-ai:openai/gpt-oss-120b) goes to otari.ai through the same gateway, costs money, and
-# the fight card marks those rows as not processed locally.
-#
-# Prompts are markdown files; {sample} inside one is replaced by 20 clean reference rows.
-# The referee reads the last JSON array in each reply. Ids are never the model's to change.
-
-name: small-batches
-# The stock team with one change: batches of 5 instead of 10. On the reference machine that
-# alone took the cleaner from 21 lost rows to 0. Start here, then try a second model, a route,
-# a vote on the category column, or your own prompts. See teams/triage-and-route.yml for an
-# architecture that lost, and why.
+# The losing example (teams/triage-and-route.yml) let a 3B model tag rows and route on the tag;
+# it tagged dirty rows "ok" and they skipped every model. Here the routes read the data itself:
+# after one knowledge-rich cleaning pass, any row whose category or vendor is still a known
+# messy form (a synonym, a blank, an ALL CAPS / lower / swapped-case vendor) goes to a narrow
+# specialist that only fixes that one column. Rows that are already canonical skip every model.
+# The route keys come from the generator's own vocabulary (allowed knowledge, no golden rows).
+name: route-on-values
 stages:
   - name: clean
     type: map
     model: qwen2.5:3b
     batch: 5
-    prompt: prompts/clean.md
+    prompt: prompts/a-clean.md
 
-  - name: check
-    type: verify
+  - name: category-route
+    type: route
+    by: category
+    to:
+      "": category
+      "Groceries": category
+      "GROCERY": category
+      "food shopping": category
+      "supermarket": category
+      "Dining": category
+      "restaurants": category
+      "Food & Dining": category
+      "eating out": category
+      "Transport": category
+      "transportation": category
+      "Travel": category
+      "commute": category
+      "Utilities": category
+      "bills": category
+      "UTILITY": category
+      "power/water": category
+      "Rent": category
+      "housing": category
+      "RENT": category
+      "apartment": category
+      "Entertainment": category
+      "fun": category
+      "leisure": category
+      "Movies & Music": category
+      "Health": category
+      "medical": category
+      "Healthcare": category
+      "pharmacy": category
+      "Office": category
+      "office supplies": category
+      "work": category
+      "Supplies": category
+
+  - name: category
+    type: map
     model: qwen2.5:3b
     batch: 5
-    prompt: prompts/check.md
+    prompt: prompts/a-category.md
+
+  - name: vendor-route
+    type: route
+    by: vendor
+    to:
+      "WHOLE HARVEST MARKET": vendor
+      "whole harvest market": vendor
+      "wHOLE hARVEST mARKET": vendor
+      "CORNER GROCER": vendor
+      "corner grocer": vendor
+      "cORNER gROCER": vendor
+      "FRESH FIELDS": vendor
+      "fresh fields": vendor
+      "fRESH fIELDS": vendor
+      "DAILY PANTRY": vendor
+      "daily pantry": vendor
+      "dAILY pANTRY": vendor
+      "BLUE FORK BISTRO": vendor
+      "blue fork bistro": vendor
+      "bLUE fORK bISTRO": vendor
+      "TACO LANE": vendor
+      "taco lane": vendor
+      "tACO lANE": vendor
+      "NOODLE HOUSE": vendor
+      "noodle house": vendor
+      "nOODLE hOUSE": vendor
+      "SUNRISE DINER": vendor
+      "sunrise diner": vendor
+      "sUNRISE dINER": vendor
+      "METRO TRANSIT": vendor
+      "metro transit": vendor
+      "mETRO tRANSIT": vendor
+      "CITY CAB CO": vendor
+      "city cab co": vendor
+      "cITY cAB cO": vendor
+      "RAPID RAIL": vendor
+      "rapid rail": vendor
+      "rAPID rAIL": vendor
+      "BLUE LINE SCOOTERS": vendor
+      "blue line scooters": vendor
+      "bLUE lINE sCOOTERS": vendor
+      "NORTHSIDE POWER": vendor
+      "northside power": vendor
+      "nORTHSIDE pOWER": vendor
+      "CLEARWATER UTILITY": vendor
+      "clearwater utility": vendor
+      "cLEARWATER uTILITY": vendor
+      "FIBER NET": vendor
+      "fiber net": vendor
+      "fIBER nET": vendor
+      "METRO GAS": vendor
+      "metro gas": vendor
+      "mETRO gAS": vendor
+      "MAPLE COURT APARTMENTS": vendor
+      "maple court apartments": vendor
+      "mAPLE cOURT aPARTMENTS": vendor
+      "RIVERSIDE LOFTS": vendor
+      "riverside lofts": vendor
+      "rIVERSIDE lOFTS": vendor
+      "OAK STREET PROPERTY": vendor
+      "oak street property": vendor
+      "oAK sTREET pROPERTY": vendor
+      "STARLIGHT CINEMA": vendor
+      "starlight cinema": vendor
+      "sTARLIGHT cINEMA": vendor
+      "VINYL VAULT": vendor
+      "vinyl vault": vendor
+      "vINYL vAULT": vendor
+      "GAME DEN": vendor
+      "game den": vendor
+      "gAME dEN": vendor
+      "RIVERSIDE THEATER": vendor
+      "riverside theater": vendor
+      "rIVERSIDE tHEATER": vendor
+      "GREENLEAF PHARMACY": vendor
+      "greenleaf pharmacy": vendor
+      "gREENLEAF pHARMACY": vendor
+      "SUMMIT DENTAL": vendor
+      "summit dental": vendor
+      "sUMMIT dENTAL": vendor
+      "WELLNESS CLINIC": vendor
+      "wellness clinic": vendor
+      "wELLNESS cLINIC": vendor
+      "CLEAR VISION OPTICS": vendor
+      "clear vision optics": vendor
+      "cLEAR vISION oPTICS": vendor
+      "PAPER TRAIL SUPPLY": vendor
+      "paper trail supply": vendor
+      "pAPER tRAIL sUPPLY": vendor
+      "DESK DEPOT": vendor
+      "desk depot": vendor
+      "dESK dEPOT": vendor
+      "PRINT HUB": vendor
+      "print hub": vendor
+      "pRINT hUB": vendor
+      "CABLE DEPOT": vendor
+      "cable depot": vendor
+      "cABLE dEPOT": vendor
+
+  - name: vendor
+    type: map
+    model: qwen2.5:3b
+    batch: 5
+    prompt: prompts/a-vendor.md
+
+  - name: note-route
+    type: route
+    by: note
+    to:
+      "“auto-pay”": note
+      "\"auto-pay\"": note
+      "“gift”": note
+      "\"gift\"": note
+      "“monthly”": note
+      "\"monthly\"": note
+      "“paid by card”": note
+      "\"paid by card\"": note
+      "paid  by  card": note
+      "“paid  by  card”": note
+      "“receipt attached”": note
+      "\"receipt attached\"": note
+      "receipt  attached": note
+      "“receipt  attached”": note
+      "“reimbursable”": note
+      "\"reimbursable\"": note
+      "“shared with roommate”": note
+      "\"shared with roommate\"": note
+      "shared  with  roommate": note
+      "“shared  with  roommate”": note
+
+  - name: note
+    type: map
+    model: qwen2.5:3b
+    batch: 5
+    prompt: prompts/a-note.md
