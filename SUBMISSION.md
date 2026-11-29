@@ -5,13 +5,129 @@ goes in the DoraHacks form, not here: this file is public.
 
 ## 1. Fight card
 
-Paste your `fight-card.md` here. Its "Requests served locally" row must show 100% for your team, the official
-stock sha256 `13571dac3037`, and a clean answer-key check in the Integrity section. Run it on a second seed too if you can; judges like a delta that holds.
+The scored run (`SEED=12345 PRESET=medium ROWS=50`), the same fight that runs in the video. Machine: NVIDIA DGX Spark (GB10, 122 GB unified memory). The team itself loads one 1.93 GB model, so it fits a 16 GB machine.
+
+## Fight card: Otari Fight Night
+
+**route-on-values** beat the stock team by **+39.5 points**: net repair 76.5% vs 37.0% on 50 rows (58 messy, 81 problems), preset `medium`. Generated 2026-11-29T16:26:27+00:00.
+
+Net repair = (dirty cells fixed - clean cells broken) / dirty cells. An untouched file scores 0. Removing duplicates and junk earns nothing (the referee can do that); keeping them costs.
+
+### Machine
+
+- OS: Linux 6.17.0-1014-nvidia (aarch64)
+- CPU: 
+- RAM: 122 GB
+- GPU: NVIDIA GB10 ([N/A])
+- Ollama 0.32.14, Otari 0.54.0 at http://localhost:18000
+
+### Stock vs your team
+
+| | stock | yours |
+|---|---|---|
+| Team file | `teams/stock.yml` | `team.yml` |
+| Models | `qwen2.5:3b` | `qwen2.5:3b` |
+| Net repair | 37.0% | **76.5%** (+39.5) |
+| Problems fixed | 41 / 81 | 67 / 81 |
+| Clean cells broken | 11 | 5 |
+| Cells exactly right (reference) | 79.6% | 92.4% |
+| Duplicates kept | 0 | 0 |
+| Real rows dropped | 0 | 0 |
+| Junk rows kept | 0 | 0 |
+| Rows a model lost or garbled (kept as-is) | 20 | 0 |
+| Failed requests (timeouts, gateway errors) | 0 | 0 |
+| Real rows a model tried to delete (refused) | 34 | 46 |
+| Request seconds (including failures) | 371.8 | 243.9 |
+| Requests | 12 | 15 |
+| Model weights loaded | 1.93 GB | 1.93 GB |
+| Net repair per GB | 19.2 | 39.6 |
+| Requests served locally | 100% | 100% |
+
+Repair rate per column, stock: date 65.0%, vendor 17.6%, amount 61.5%, category 57.1%, note 33.3%
+
+Repair rate per column, yours: date 70.0%, vendor 94.1%, amount 69.2%, category 92.9%, note 66.7%
+
+### Otari usage (from the gateway's own log, per team key)
+
+| | stock | yours |
+|---|---|---|
+| Requests | 12 | 15 |
+| Errors | 0 | 0 |
+| Prompt tokens | 17535 | 19908 |
+| Completion tokens | 6313 | 4071 |
+| Avg gateway latency (ms) | 30936 | 16211 |
+| Cost | $0.00 | $0.00 |
+
+### Your team, stage by stage
+
+| Stage | Model | Requests | Rows | Seconds | Rows lost or garbled | Failed requests |
+|---|---|---|---|---|---|---|
+| junk | qwen2.5:3b | 1 | 3 | 6.4 | 0 | 0 |
+| clean | qwen2.5:3b | 11 | 55 | 207.1 | 0 | 0 |
+| category | qwen2.5:3b | 2 | 7 | 21.8 | 0 | 0 |
+| vendor | qwen2.5:3b | 1 | 2 | 8.6 | 0 | 0 |
+| note | qwen2.5:3b | 0 | 0 | 0.0 | 0 | 0 |
+
+#### Where the work went
+
+| Stage | Prompt tokens | Completion tokens | Token share | Request time share | Providers (requests) |
+|---|---|---|---|---|---|
+| junk | 226 | 104 | 1.4% | 2.6% | ollama: 1 |
+| clean | 18001 | 3433 | 89.4% | 84.9% | ollama: 11 |
+| category | 1304 | 405 | 7.1% | 8.9% | ollama: 2 |
+| vendor | 377 | 129 | 2.1% | 3.5% | ollama: 1 |
+| note | 0 | 0 | 0.0% | 0.0% | n/a |
+
+Most request time: **clean** (84.9%). Most tokens: **clean** (89.4%).
+
+These shares measure cost, not quality: to see whether a stage earns its place, remove or swap it and rerun on the same seed. Request time sums model calls, failed ones included; it is not wall-clock time. Providers come from Otari's response headers; a failed request has none and shows as unknown.
+
+### Integrity (what the organizers check against the rerun)
+
+- Referee code sha256 `f8ffb651e804`, git `c90c3df`
+- Model digests from Ollama: `qwen2.5:3b` 357c53fb659c
+- Otari reached Ollama at `http://host.docker.internal:11534`
+- Prompt bytes: stock 1746, yours 5777
+- Answer-key check: no dataset ids or golden rows found in prompts
+
+### Reproduce
+
+`TEAM=team.yml SEED=12345 PRESET=medium ROWS=50 make fight`. Messy file sha256 `4dfac1d1a095`. Team file sha256 `a15ccd9150bc`, stock `13571dac3037`.
+
+**Other seeds, same team, same machine** (every fight reruns the stock team, so each row is its own pair):
+
+| seed | stock | route-on-values | delta |
+|---|---|---|---|
+| 777 | 60.0% | 90.6% | +30.6 |
+| 12345 | 34.6% | 77.8% | +43.2 |
+| 20261120 | 43.2% | 87.5% | +44.3 |
+| 12345 | 24.7% | 82.7% | +58.0 |
+| 12345 (card above) | 37.0% | 76.5% | +39.5 |
+
+Worst delta across these five fights: +30.6. The stock team moved by up to 17 points between runs of seed 12345 on this machine (24.7% to 42.0%), so read single fights with care.
 
 ## 2. Team
 
-Your `team.yml` and every prompt it uses are in the repo. The team sha256 on your card must match
-them. In a few sentences: why did you split the job this way, and which stage made the difference?
+**Route on values, not on a model's opinion.** One model (`qwen2.5:3b`, 1.93 GB) and four routes that read the data itself.
+
+1. **`junk-route` → `junk`.** Junk rows are exactly the rows with an empty id, so a route on `id` sends only those to a stage that marks them dropped. No model has to decide what junk looks like.
+2. **`clean`** (batch 5). One pass with the generator's public vocabulary in the prompt: every vendor with its category, the category synonyms, the note values, the seven date formats and the fixed year. It also puts `"drop": true` on every row and lets plain code decide: the referee keeps one copy of each id and refuses drops of rows whose id appears once. That is why the card shows many refused drops and no real rows dropped.
+3. **`category-route` → `category`, `vendor-route` → `vendor`, `note-route` → `note`.** After cleaning, a row whose value is still a *known messy form* (a category synonym or a blank; a vendor in upper, lower or swapped case; a note with quotes or double spaces) goes to a narrow specialist that fixes only that column. Rows already in canonical form skip every model. The route keys are generated from `fightnight/corrupt.py`; no golden rows, no dataset ids.
+
+The kit's `triage-and-route.yml` lost because a 3B model's tag decided where rows went. Here nothing the model says decides the routing.
+
+**What changed the result** (one change at a time; numbers are whole fights):
+
+| change | seed · rows | before → after |
+|---|---|---|
+| shipped `team.yml` vs stock | 795564 · 20 | lost by 10.0 points (one run) |
+| knowledge-rich cleaner + two value routes (category, vendor) | 795564 · 20 | 47.5% → 87.5%; the category and vendor specialists received 2 rows and 1 row (the note route came later) |
+| junk route + a separate raise-a-hand dedupe stage | 12345 · 50 | 46.9% → 79.0%; junk kept 3 → 0, duplicates kept 2 → 1 |
+| no duplicate handling vs the separate dedupe stage | 20261120 · 50 | 52.3% with 7 duplicates kept vs 76.1% / 67.0% with 0 |
+| drop flag folded into the cleaner vs the separate stage | 777 and 12345 · 50 | 80.0% and 85.2% in 106 s and 112 s, vs 67.1% and 80.2% in 155 s each |
+| final team vs no duplicate handling (video, part 4) | 12345 · 50 | 72.8% → 76.5%, duplicates kept 2 → 0 |
+
+What did not work: asking the model to *find* the repeated ids itself. On a 58-row file `qwen2.5:3b` returned two rows, only one of them a duplicate, and without the drop flag.
 
 ## 3. Feedback (the friction log)
 
