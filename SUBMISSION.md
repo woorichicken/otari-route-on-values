@@ -9,7 +9,7 @@ The scored run (`SEED=12345 PRESET=medium ROWS=50`), the same fight that runs in
 
 ## Fight card: Otari Fight Night
 
-**route-on-values** beat the stock team by **+39.5 points**: net repair 76.5% vs 37.0% on 50 rows (58 messy, 81 problems), preset `medium`. Generated 2026-11-29T16:26:27+00:00.
+**route-on-values** beat the stock team by **+40.8 points**: net repair 77.8% vs 37.0% on 50 rows (58 messy, 81 problems), preset `medium`. Generated 2026-11-29T16:42:56+00:00.
 
 Net repair = (dirty cells fixed - clean cells broken) / dirty cells. An untouched file scores 0. Removing duplicates and junk earns nothing (the referee can do that); keeping them costs.
 
@@ -27,25 +27,25 @@ Net repair = (dirty cells fixed - clean cells broken) / dirty cells. An untouche
 |---|---|---|
 | Team file | `teams/stock.yml` | `team.yml` |
 | Models | `qwen2.5:3b` | `qwen2.5:3b` |
-| Net repair | 37.0% | **76.5%** (+39.5) |
-| Problems fixed | 41 / 81 | 67 / 81 |
+| Net repair | 37.0% | **77.8%** (+40.8) |
+| Problems fixed | 41 / 81 | 68 / 81 |
 | Clean cells broken | 11 | 5 |
-| Cells exactly right (reference) | 79.6% | 92.4% |
+| Cells exactly right (reference) | 79.6% | 92.8% |
 | Duplicates kept | 0 | 0 |
 | Real rows dropped | 0 | 0 |
 | Junk rows kept | 0 | 0 |
-| Rows a model lost or garbled (kept as-is) | 20 | 0 |
+| Rows a model lost or garbled (kept as-is) | 19 | 0 |
 | Failed requests (timeouts, gateway errors) | 0 | 0 |
-| Real rows a model tried to delete (refused) | 34 | 46 |
-| Request seconds (including failures) | 371.8 | 243.9 |
+| Real rows a model tried to delete (refused) | 40 | 47 |
+| Request seconds (including failures) | 372.2 | 248.2 |
 | Requests | 12 | 15 |
 | Model weights loaded | 1.93 GB | 1.93 GB |
-| Net repair per GB | 19.2 | 39.6 |
+| Net repair per GB | 19.2 | 40.3 |
 | Requests served locally | 100% | 100% |
 
-Repair rate per column, stock: date 65.0%, vendor 17.6%, amount 61.5%, category 57.1%, note 33.3%
+Repair rate per column, stock: date 65.0%, vendor 29.4%, amount 61.5%, category 42.9%, note 100.0%
 
-Repair rate per column, yours: date 70.0%, vendor 94.1%, amount 69.2%, category 92.9%, note 66.7%
+Repair rate per column, yours: date 70.0%, vendor 94.1%, amount 69.2%, category 92.9%, note 100.0%
 
 ### Otari usage (from the gateway's own log, per team key)
 
@@ -53,32 +53,32 @@ Repair rate per column, yours: date 70.0%, vendor 94.1%, amount 69.2%, category 
 |---|---|---|
 | Requests | 12 | 15 |
 | Errors | 0 | 0 |
-| Prompt tokens | 17535 | 19908 |
-| Completion tokens | 6313 | 4071 |
-| Avg gateway latency (ms) | 30936 | 16211 |
+| Prompt tokens | 17537 | 19908 |
+| Completion tokens | 6439 | 4080 |
+| Avg gateway latency (ms) | 30968 | 16495 |
 | Cost | $0.00 | $0.00 |
 
 ### Your team, stage by stage
 
 | Stage | Model | Requests | Rows | Seconds | Rows lost or garbled | Failed requests |
 |---|---|---|---|---|---|---|
-| junk | qwen2.5:3b | 1 | 3 | 6.4 | 0 | 0 |
-| clean | qwen2.5:3b | 11 | 55 | 207.1 | 0 | 0 |
-| category | qwen2.5:3b | 2 | 7 | 21.8 | 0 | 0 |
-| vendor | qwen2.5:3b | 1 | 2 | 8.6 | 0 | 0 |
+| junk | qwen2.5:3b | 1 | 3 | 6.9 | 0 | 0 |
+| clean | qwen2.5:3b | 11 | 55 | 208.3 | 0 | 0 |
+| category | qwen2.5:3b | 2 | 7 | 25.3 | 0 | 0 |
+| vendor | qwen2.5:3b | 1 | 2 | 7.8 | 0 | 0 |
 | note | qwen2.5:3b | 0 | 0 | 0.0 | 0 | 0 |
 
 #### Where the work went
 
 | Stage | Prompt tokens | Completion tokens | Token share | Request time share | Providers (requests) |
 |---|---|---|---|---|---|
-| junk | 226 | 104 | 1.4% | 2.6% | ollama: 1 |
-| clean | 18001 | 3433 | 89.4% | 84.9% | ollama: 11 |
-| category | 1304 | 405 | 7.1% | 8.9% | ollama: 2 |
-| vendor | 377 | 129 | 2.1% | 3.5% | ollama: 1 |
+| junk | 226 | 104 | 1.4% | 2.8% | ollama: 1 |
+| clean | 18001 | 3437 | 89.4% | 83.9% | ollama: 11 |
+| category | 1304 | 410 | 7.1% | 10.2% | ollama: 2 |
+| vendor | 377 | 129 | 2.1% | 3.1% | ollama: 1 |
 | note | 0 | 0 | 0.0% | 0.0% | n/a |
 
-Most request time: **clean** (84.9%). Most tokens: **clean** (89.4%).
+Most request time: **clean** (83.9%). Most tokens: **clean** (89.4%).
 
 These shares measure cost, not quality: to see whether a stage earns its place, remove or swap it and rerun on the same seed. Request time sums model calls, failed ones included; it is not wall-clock time. Providers come from Otari's response headers; a failed request has none and shows as unknown.
 
@@ -102,9 +102,10 @@ These shares measure cost, not quality: to see whether a stage earns its place, 
 | 12345 | 34.6% | 77.8% | +43.2 |
 | 20261120 | 43.2% | 87.5% | +44.3 |
 | 12345 | 24.7% | 82.7% | +58.0 |
-| 12345 (card above) | 37.0% | 76.5% | +39.5 |
+| 12345 | 37.0% | 76.5% | +39.5 |
+| 12345 (card above) | 37.0% | 77.8% | +40.8 |
 
-Worst delta across these five fights: +30.6. The stock team moved by up to 17 points between runs of seed 12345 on this machine (24.7% to 42.0%), so read single fights with care.
+Worst delta across these six fights: +30.6. The stock team moved by up to 17 points between runs of seed 12345 on this machine (24.7% to 42.0%), so read single fights with care.
 
 ## 2. Team
 
@@ -118,16 +119,16 @@ The kit's `triage-and-route.yml` lost because a 3B model's tag decided where row
 
 **What changed the result** (one change at a time; numbers are whole fights):
 
-| change | seed · rows | before → after |
+| change | machine · seed · rows | before → after |
 |---|---|---|
-| shipped `team.yml` vs stock | 795564 · 20 | lost by 10.0 points (one run) |
-| knowledge-rich cleaner + two value routes (category, vendor) | 795564 · 20 | 47.5% → 87.5%; the category and vendor specialists received 2 rows and 1 row (the note route came later) |
-| junk route + a separate raise-a-hand dedupe stage | 12345 · 50 | 46.9% → 79.0%; junk kept 3 → 0, duplicates kept 2 → 1 |
-| no duplicate handling vs the separate dedupe stage | 20261120 · 50 | 52.3% with 7 duplicates kept vs 76.1% / 67.0% with 0 |
-| drop flag folded into the cleaner vs the separate stage | 777 and 12345 · 50 | 80.0% and 85.2% in 106 s and 112 s, vs 67.1% and 80.2% in 155 s each |
-| final team vs no duplicate handling (video, part 4) | 12345 · 50 | 72.8% → 76.5%, duplicates kept 2 → 0 |
+| shipped `team.yml` vs stock | MacBook M5 · 795564 · 20 | lost by 10.0 points (one run) |
+| knowledge-rich cleaner + two value routes (category, vendor) | MacBook M5 · 795564 · 20 | 47.5% → 87.5%; the category and vendor specialists received 2 rows and 1 row (the note route came later) |
+| junk route + a separate raise-a-hand dedupe stage | MacBook M5 · 12345 · 50 | 46.9% → 79.0%; junk kept 3 → 0, duplicates kept 2 → 1 |
+| no duplicate handling vs the separate dedupe stage | MacBook M5 · 20261120 · 50 | 52.3% with 7 duplicates kept vs 76.1% / 67.0% with 0 |
+| drop flag folded into the cleaner vs the separate stage | DGX Spark · 777 and 12345 · 50 | 80.0% and 85.2% in 106 s and 112 s, vs 67.1% and 80.2% in 155 s each |
+| final team vs no duplicate handling (video, part 4) | DGX Spark · 12345 · 50 | 72.8% → 77.8%, duplicates kept 2 → 0 |
 
-What did not work: asking the model to *find* the repeated ids itself. On a 58-row file `qwen2.5:3b` returned two rows, only one of them a duplicate, and without the drop flag.
+What did not work: asking the model to *find* the repeated ids itself. On a 58-row file `qwen2.5:3b` flagged none of the 5 duplicates (it returned two rows, one of them a duplicate, without the drop flag).
 
 ## 3. Feedback (the friction log)
 
