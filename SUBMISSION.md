@@ -104,8 +104,13 @@ These shares measure cost, not quality: to see whether a stage earns its place, 
 | 12345 | 24.7% | 82.7% | +58.0 |
 | 12345 | 37.0% | 76.5% | +39.5 |
 | 12345 (card above) | 37.0% | 77.8% | +40.8 |
+| 1 (not used while tuning) | 67.1% | 86.3% | +19.2 |
+| 42 (not used while tuning) | 57.8% | 80.4% | +22.6 |
+| 2026 (not used while tuning) | 47.1% | 84.3% | +37.2 |
+| 31337 (not used while tuning) | 66.7% | 89.7% | +23.0 |
+| 99 (not used while tuning) | 64.9% | 77.7% | +12.8 |
 
-Worst delta across these six fights: +30.6. The stock team moved by up to 17 points between runs of seed 12345 on this machine (24.7% to 42.0%), so read single fights with care.
+The team beat stock in all eleven fights on eight seeds: worst delta +12.8 (seed 99), mean +33.7. The last five seeds were run after the team was frozen. The stock team moved by up to 17 points between runs of seed 12345 on this machine (24.7% to 42.0%), so read single fights with care.
 
 ## 2. Team
 
