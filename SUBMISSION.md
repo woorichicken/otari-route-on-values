@@ -160,7 +160,7 @@ Local models: demand for running models locally, on machines like the DGX Spark,
 Link to your screen recording, up to 3 minutes, with your voice: `make fight` running, your fight
 card, and what you changed in `team.yml` and why.
 
-**[otari-demo-final.mp4](https://github.com/woorichicken/otari-fight-night/releases/download/v1.0/otari-demo-final.mp4)** (2:19, 1920×1080, my own voice).
+**[otari-demo-final.mp4](https://github.com/woorichicken/otari-route-on-values/releases/download/v1.0/otari-demo-final.mp4)** (2:19, 1920×1080, my own voice).
 
 The terminal is a real asciinema recording of the scored fight on the DGX Spark (`SEED=12345 PRESET=medium ROWS=50`), played back as recorded. Waits over 1 s are shortened, and the panel on the right repeats numbers from that recording.
 
