@@ -141,9 +141,19 @@ Specific beats polite.
 
 **Where did setup or the fight slow you down or break?** Steps to reproduce if you can.
 
+1. A copy made with "Use this template" does not pass `make check-card`. The template creates a new first commit, so the card's referee git is a commit that is not on mozilla-ai's main, and verify_card reports "referee commit b10bd86 is not on origin/main" even though fightnight/ is byte-identical. Repro: create a repo from the template, `make fight` (ROWS=50), then in a fresh clone of mozilla-ai/otari-fight-night run `make check-card CARD=<that fight-card.json>` → FAIL. Workaround: rebase onto upstream main so the last commit touching fightnight/ is upstream's; then it passes.
+2. The same seed does not give the same score: stock went 57.5% → 47.5% on SEED=795564 ROWS=20, and 34.1% → 42.0% on SEED=20261120 ROWS=50. One fight per change is not enough to tell a better team from noise.
+3. With the machine busy, one 58-row request hit the 120 s TIMEOUT_SECONDS (ReadTimeout). The rows were left as they were with a one-line warning — the right call, but easy to miss.
+4. Docker Desktop was not running; starting it asked for an admin password for "privileged port mapping" and the daemon still did not come up until `docker desktop restart` (about 8 minutes). Not Otari's fault, but the README could say "check `docker info` first".
+5. On an NVIDIA DGX Spark (aarch64 Linux) the card's Machine section prints `CPU:` empty and `GPU: NVIDIA GB10 ([N/A])` — nvidia-smi returns N/A for memory on that unified-memory machine.
+
 **What did you look for in Otari (dashboard, logs, config) and not find?**
 
+The model's reply text. When a stage's rows came back "lost or garbled", I wanted to see what the model actually said. fight-log.jsonl has rows, seconds and tokens but no text; Otari's traces API keeps every request (/api/v1/organizations/me/traces) but `content` is {} and `content_access` is "none"; `docker compose logs otari` has one access-log line per request. I could not find a setting in otari.yml to turn content capture on, so I re-sent the same messages to Ollama by hand to debug.
+
 **Would you put Otari in front of your own local models after this? Why or why not?**
+
+Local models: demand for running models locally, on machines like the DGX Spark, has been growing lately.
 
 ## 4. Video
 
